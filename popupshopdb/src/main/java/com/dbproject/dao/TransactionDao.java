@@ -26,7 +26,7 @@ public class TransactionDao {
             ResultSet resultSet = statement.executeQuery()) {
             transactions = readTransactions(resultSet);
         } catch (SQLException e) {
-            e.printStackTrace();
+            e.getMessage();
         }
 
         return transactions;
@@ -44,7 +44,7 @@ public class TransactionDao {
                 transactions = readTransactions(resultSet);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            e.getMessage();
         }
 
         return transactions;
@@ -56,7 +56,7 @@ public class TransactionDao {
             int transactionId = resultSet.getInt("Transaction_ID");
             int storeId = resultSet.getInt("Store_ID");
             int employeeId = resultSet.getInt("Employee_ID");
-            int totalAmount = resultSet.getInt("Total_Amount");
+            double totalAmount = resultSet.getDouble("Total_Amount");
             LocalDateTime saleDateTime = resultSet.getTimestamp("Transaction_Date_Time").toLocalDateTime();
 
             Transaction transaction = new Transaction(transactionId, employeeId, storeId, totalAmount, saleDateTime);
@@ -74,6 +74,20 @@ public class TransactionDao {
             statement.setInt(2, storeId);
             statement.setDouble(3, totalAmount);
             statement.setTimestamp(4, java.sql.Timestamp.valueOf(transactionDateTime));
+            statement.executeUpdate();
+        }
+    }
+
+    //Updates an existing transaction entry in the database.
+    public void updateTransaction(int transactionId, int employeeId, int storeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
+        String query = "UPDATE transactions SET Employee_ID = ?, Store_ID = ?, Total_Amount = ?, Transaction_Date_Time = ? WHERE Transaction_ID = ?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, employeeId);
+            statement.setInt(2, storeId);
+            statement.setDouble(3, totalAmount);
+            statement.setTimestamp(4, java.sql.Timestamp.valueOf(transactionDateTime));
+            statement.setInt(5, transactionId);
             statement.executeUpdate();
         }
     }

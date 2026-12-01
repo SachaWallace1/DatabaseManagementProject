@@ -26,12 +26,13 @@ public class StoreDao {
             ResultSet resultSet = statement.executeQuery()) {
             stores = readStores(resultSet);
         } catch (SQLException e) {
-
+            e.getMessage();
         }
 
         return stores;
     }
 
+    //Searches for stores in the database by city and returns them as a list.
     public List<Store> getStoresByCity(String city) {
         List<Store> stores = new ArrayList<>();
 
@@ -44,7 +45,7 @@ public class StoreDao {
                 stores = readStores(resultSet);
             }
         } catch (SQLException e) {
-
+            e.getMessage();
         }
 
         return stores;
@@ -82,7 +83,48 @@ public class StoreDao {
         }
     }
 
-    
+    //Updates an existing store entry in the database.
+    public void updateStore(int storeId, String streetAddress, String city, String state, String zipCode, LocalDate leaseStartDate, LocalDate leaseEndDate) throws SQLException {
+        String query = "UPDATE stores SET Street_Address = ?, City = ?, State = ?, Zip_Code = ?, Lease_Start_Date = ?, Lease_End_Date = ? WHERE Store_ID = ?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, streetAddress);
+            statement.setString(2, city);
+            statement.setString(3, state);
+            statement.setString(4, zipCode);
+            statement.setDate(5, java.sql.Date.valueOf(leaseStartDate));
+            statement.setDate(6, java.sql.Date.valueOf(leaseEndDate));
+            statement.setInt(7, storeId);
+            statement.executeUpdate();
+        }
+    }
+
+    //Deletes a store entry from the database, given its ID.
+    public void deleteStore(int storeId) throws SQLException {
+        String query = "DELETE FROM stores WHERE Store_ID = ?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, storeId);
+            statement.executeUpdate();
+        }
+    }
+
+    //Reads all store entries, selecting only unique cities, returning them as an alphabetically sorted list.
+    public List<String> getAllCities() {
+        List<String> cities = new ArrayList<>();
+
+        String query = "SELECT DISTINCT City FROM stores ORDER BY City";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                cities.add(resultSet.getString("City"));
+            }
+        } catch (SQLException e) {
+            e.getMessage();
+        }
+        return cities;
+    }
 
 
 }
