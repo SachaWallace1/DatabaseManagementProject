@@ -67,5 +67,22 @@ public class StoreDao {
         return result;
     }
 
+    //Creates a new store entry in the database.
+    public void insertStore(String streetAddress, String city, String state, String zipCode, LocalDate leaseStartDate, LocalDate leaseEndDate) throws SQLException {
+        String query = "INSERT INTO stores (Street_Address, City, State, Zip_Code, Lease_Start_Date, Lease_End_Date) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, streetAddress);
+            statement.setString(2, city);
+            statement.setString(3, state);  
+            statement.setString(4, zipCode);
+            statement.setDate(5, java.sql.Date.valueOf(leaseStartDate));
+            statement.setDate(6, java.sql.Date.valueOf(leaseEndDate));
+            statement.executeUpdate();
+        }
+    }
+
+    
+
 
 }
