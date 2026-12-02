@@ -39,16 +39,11 @@ CREATE TABLE employees (
 CREATE TABLE transactions (
     Transaction_ID INT AUTO_INCREMENT NOT NULL,
     Employee_ID INT NOT NULL,
-    Store_ID INT NOT NULL,
     Total_Amount DECIMAL(10, 2) NOT NULL,
     Transaction_Date_Time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (Transaction_ID),
     CONSTRAINT fk_transaction_employee
         FOREIGN KEY (Employee_ID) REFERENCES employees(Employee_ID)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_transaction_store
-        FOREIGN KEY (Store_ID) REFERENCES stores(Store_ID)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
     CONSTRAINT check_positive_total CHECK (Total_Amount >= 0)
