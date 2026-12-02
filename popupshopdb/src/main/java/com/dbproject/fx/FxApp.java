@@ -51,7 +51,6 @@ public class FxApp extends Application {
     //Transaction Tab input fields
     private final TextField tt_transactionIdField = new TextField();
     private final TextField tt_employeeIdField = new TextField();
-    private final TextField tt_storeIdField = new TextField();
     private final TextField tt_totalAmountField = new TextField();
     private final DatePicker tt_transactionDatePicker = new DatePicker();
     private final TextField tt_transactionTimeField = new TextField();
@@ -163,14 +162,12 @@ public class FxApp extends Application {
 
         tt_transactionIdField.setPromptText("Transaction ID (For Update/Delete; leave blank for Add)");
         tt_employeeIdField.setPromptText("Employee ID");
-        tt_storeIdField.setPromptText("Store ID");
         tt_totalAmountField.setPromptText("Total Amount");
         tt_transactionDatePicker.setPromptText("Transaction Date");
         tt_transactionTimeField.setPromptText("Transaction Time (HH:MM:SS)");
 
         tt_transactionIdField.setPrefWidth(100);
         tt_employeeIdField.setPrefWidth(100);
-        tt_storeIdField.setPrefWidth(100);
         tt_totalAmountField.setPrefWidth(120);
         tt_transactionDatePicker.setPrefWidth(120);
         tt_transactionTimeField.setPrefWidth(120);
@@ -180,7 +177,7 @@ public class FxApp extends Application {
         Button deleteButton = new Button("Delete Transaction");
         deleteButton.getStyleClass().add("danger-button");
 
-        HBox inputData = new HBox(10, tt_transactionIdField, tt_employeeIdField, tt_storeIdField, tt_totalAmountField, tt_transactionDatePicker, tt_transactionTimeField);
+        HBox inputData = new HBox(10, tt_transactionIdField, tt_employeeIdField, tt_totalAmountField, tt_transactionDatePicker, tt_transactionTimeField);
         HBox crudButtons = new HBox(10, addButton, updateButton, deleteButton);
         VBox bottom = new VBox(8, inputData, crudButtons);
 
@@ -233,7 +230,7 @@ public class FxApp extends Application {
         if (selectedTransaction != null) {
             tt_transactionIdField.setText(String.valueOf(selectedTransaction.transactionId()));
             tt_employeeIdField.setText(String.valueOf(selectedTransaction.employeeId()));
-            tt_storeIdField.setText(String.valueOf(selectedTransaction.storeId()));
+
             tt_totalAmountField.setText(String.valueOf(selectedTransaction.totalAmount()));
 
             //Split combined DateTime
@@ -369,7 +366,6 @@ public class FxApp extends Application {
             //Collect input
             String tempTransactionId = tt_transactionIdField.getText();
             String tempEmployeeId = tt_employeeIdField.getText();
-            String tempStoreId = tt_storeIdField.getText();
             String tempTotalAmount = tt_totalAmountField.getText();
             LocalDate transactionDate = tt_transactionDatePicker.getValue();
             String transactionTime = tt_transactionTimeField.getText();
@@ -377,13 +373,11 @@ public class FxApp extends Application {
             //Normalize input
             tempTransactionId = tempTransactionId.trim();
             tempEmployeeId = tempEmployeeId.trim();
-            tempStoreId = tempStoreId.trim();
             tempTotalAmount = tempTotalAmount.trim();
             transactionTime = transactionTime.trim();
 
             int transactionId = tempTransactionId.isEmpty() ? 0 : Integer.parseInt(tempTransactionId);
             int employeeId = Integer.parseInt(tempEmployeeId);
-            int storeId = Integer.parseInt(tempStoreId);
             double totalAmount = Double.parseDouble(tempTotalAmount);
 
             //Ensure positive total transaction amount.
@@ -399,8 +393,8 @@ public class FxApp extends Application {
             }
 
             //Validate required foreign keys are filled in. 
-            if(employeeId <= 0 || storeId <= 0) {
-                showMessage("Employee ID and Store ID must be positive integers, matching with existing records.");
+            if(employeeId <= 0) {
+                showMessage("Employee ID must be a positive integer, matching with existing records.");
                 return;
             }
 
@@ -417,16 +411,15 @@ public class FxApp extends Application {
             //Update or Add store based on whether an ID is present.
             if(transactionId == 0) {
                 // Adding a new transaction
-                transactionDao.insertTransaction(employeeId, storeId, totalAmount, transactionDateTime);
+                transactionDao.insertTransaction(employeeId, totalAmount, transactionDateTime);
             } else {
                 // Updating an existing transaction
-                transactionDao.updateTransaction(transactionId, employeeId, storeId, totalAmount, transactionDateTime);
+                transactionDao.updateTransaction(transactionId, employeeId, totalAmount, transactionDateTime);
             }
 
             //Clear the input fields after adding/updating the transaction
             tt_transactionIdField.clear();
             tt_employeeIdField.clear();
-            tt_storeIdField.clear();
             tt_totalAmountField.clear();
             tt_transactionDatePicker.setValue(null);
             tt_transactionTimeField.clear();
@@ -487,7 +480,6 @@ public class FxApp extends Application {
             //Clear the input fields after deleting the transaction
             tt_transactionIdField.clear();
             tt_employeeIdField.clear();
-            tt_storeIdField.clear();
             tt_totalAmountField.clear();
             tt_transactionDatePicker.setValue(null);
             tt_transactionTimeField.clear();

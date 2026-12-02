@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.dbproject.Database;
-import com.dbproject.model.Transaction;
+import com.dbproject.model.Transaction; 
 
 public class TransactionDao {
     
@@ -67,8 +67,8 @@ public class TransactionDao {
     }
 
     //Creates a new store entry in the database.
-    public void insertTransaction(int employeeId, int storeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
-        String query = "INSERT INTO transactions (Employee_ID, Total_Amount, Transaction_Date_Time) VALUES (?, ?, ?, ?)";
+    public void insertTransaction(int employeeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
+        String query = "INSERT INTO transactions (Employee_ID, Total_Amount, Transaction_Date_Time) VALUES (?, ?, ?)";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, employeeId);
@@ -79,7 +79,7 @@ public class TransactionDao {
     }
 
     //Updates an existing transaction entry in the database.
-    public void updateTransaction(int transactionId, int employeeId, int storeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
+    public void updateTransaction(int transactionId, int employeeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
         String query = "UPDATE transactions SET Employee_ID = ?, Total_Amount = ?, Transaction_Date_Time = ? WHERE Transaction_ID = ?";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
