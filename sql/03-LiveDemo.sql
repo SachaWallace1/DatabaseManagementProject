@@ -51,4 +51,4 @@ SELECT * FROM products WHERE Product_Name = 'Pumpkin Costume';
 -- Rule: Employees can process from 0 to N Transactions, meanwhile Transactions must be processed by just 1 Employee.
 -- Fails the foreign key constraint as the employee with ID 9999 does not exist. 
 INSERT INTO transactions (Employee_ID, Total_Amount, Transaction_Date_Time)
-VALUES (9999, 100, '2026-12-2 12:00:00');
+VALUES (9999, 100, '2026-12-02 12:00:00');
