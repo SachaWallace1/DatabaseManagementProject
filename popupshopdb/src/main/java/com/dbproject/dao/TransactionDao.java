@@ -13,10 +13,10 @@ import com.dbproject.model.Transaction;
 
 public class TransactionDao {
     
-    private static final String SELECT_BASE = "SELECT t.Transaction_ID, t.Employee_ID, t.Store_ID, t.Total_Amount, t.Transaction_Date_Time, e.First_Name, e.Last_Name FROM transactions t JOIN employees e ON t.Employee_ID = e.Employee_ID";
+    private static final String SELECT_BASE = "SELECT t.Transaction_ID, t.Employee_ID, e.Store_ID, t.Total_Amount, t.Transaction_Date_Time, e.First_Name, e.Last_Name FROM transactions t JOIN employees e ON t.Employee_ID = e.Employee_ID";
 
     //Reads all entries from the Transaction table and returns them as a list.
-    public List<Transaction> getAllTransactions(){
+    public List<Transaction> getAllTransactions() throws SQLException {
         List<Transaction> transactions = new ArrayList<>();
 
         String query = SELECT_BASE + " ORDER BY t.Transaction_ID";
@@ -32,10 +32,10 @@ public class TransactionDao {
         return transactions;
     }
 
-    public List<Transaction> getTransactionsAtStoreID(int storeID) {
+    public List<Transaction> getTransactionsAtStoreID(int storeID) throws SQLException {
         List<Transaction> transactions = new ArrayList<>();
 
-        String query = SELECT_BASE + " WHERE t.Store_ID = ? ORDER BY t.Transaction_ID";
+        String query = SELECT_BASE + " WHERE e.Store_ID = ? ORDER BY t.Transaction_ID";
 
         try(Connection connection = Database.getConnection();
             PreparedStatement statement = connection.prepareStatement(query)) {
@@ -68,27 +68,25 @@ public class TransactionDao {
 
     //Creates a new store entry in the database.
     public void insertTransaction(int employeeId, int storeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
-        String query = "INSERT INTO transactions (Employee_ID, Store_ID, Total_Amount, Transaction_Date_Time) VALUES (?, ?, ?, ?)";
+        String query = "INSERT INTO transactions (Employee_ID, Total_Amount, Transaction_Date_Time) VALUES (?, ?, ?, ?)";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, employeeId);
-            statement.setInt(2, storeId);
-            statement.setDouble(3, totalAmount);
-            statement.setTimestamp(4, java.sql.Timestamp.valueOf(transactionDateTime));
+            statement.setDouble(2, totalAmount);
+            statement.setTimestamp(3, java.sql.Timestamp.valueOf(transactionDateTime));
             statement.executeUpdate();
         }
     }
 
     //Updates an existing transaction entry in the database.
     public void updateTransaction(int transactionId, int employeeId, int storeId, double totalAmount, LocalDateTime transactionDateTime) throws SQLException {
-        String query = "UPDATE transactions SET Employee_ID = ?, Store_ID = ?, Total_Amount = ?, Transaction_Date_Time = ? WHERE Transaction_ID = ?";
+        String query = "UPDATE transactions SET Employee_ID = ?, Total_Amount = ?, Transaction_Date_Time = ? WHERE Transaction_ID = ?";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, employeeId);
-            statement.setInt(2, storeId);
-            statement.setDouble(3, totalAmount);
-            statement.setTimestamp(4, java.sql.Timestamp.valueOf(transactionDateTime));
-            statement.setInt(5, transactionId);
+            statement.setDouble(2, totalAmount);
+            statement.setTimestamp(3, java.sql.Timestamp.valueOf(transactionDateTime));
+            statement.setInt(4, transactionId);
             statement.executeUpdate();
         }
     }
