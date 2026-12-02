@@ -7,5 +7,6 @@ public record Transaction(
     int employeeId,
     int storeId,
     double totalAmount,
-    LocalDateTime transactionDateTime
+    LocalDateTime transactionDateTime,
+    String employeeName
 ) {}

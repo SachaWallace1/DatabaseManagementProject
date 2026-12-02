@@ -2,10 +2,7 @@ package com.dbproject.fx;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.dbproject.dao.StoreDao;
 import com.dbproject.dao.TransactionDao;
@@ -41,8 +38,6 @@ public class FxApp extends Application {
     private final TableView<Transaction> transactionTable = new TableView<>();
     private final ComboBox<String> cityBox = new ComboBox<>();
     private final ComboBox<String> storeIdBox = new ComboBox<>();
-    private final List<String> cities = new ArrayList<>(); 
-    private final Map<Integer, String> storeIdToAddressMap = new HashMap<>();
 
     //Store Tab input fields
     private final TextField st_storeIdField = new TextField();
@@ -71,6 +66,8 @@ public class FxApp extends Application {
         TabPane root = new TabPane(storeTab, transactionTab);
 
         Scene scene = new Scene(root, 1000, 600);
+        scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+
         stage.setTitle("Spirit Halloween DBMS");
         stage.setScene(scene);
         stage.show();
@@ -110,6 +107,8 @@ public class FxApp extends Application {
         Button addButton = new Button("Add Store");
         Button updateButton = new Button("Update Store");
         Button deleteButton = new Button("Delete Store");
+        deleteButton.getStyleClass().add("danger-button");
+
         HBox inputData = new HBox(10, st_storeIdField, st_streetAddressField, st_cityAddField, st_stateField, st_zipCodeField, st_leaseStartDatePicker, st_leaseEndDatePicker);
         HBox crudButtons = new HBox(10, addButton, updateButton, deleteButton);
         VBox bottom = new VBox(8, inputData, crudButtons);
@@ -159,6 +158,7 @@ public class FxApp extends Application {
         transactionTable.getColumns().add(column("Store ID", e -> String.valueOf(e.storeId())));
         transactionTable.getColumns().add(column("Total Amount", e -> String.format("$%,.2f", e.totalAmount())));
         transactionTable.getColumns().add(column("Transaction Date & Time", e -> e.transactionDateTime().toString()));
+        transactionTable.getColumns().add(column("Employee Name", e -> e.employeeName()));
         transactionTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         tt_transactionIdField.setPromptText("Transaction ID (For Update/Delete; leave blank for Add)");
@@ -178,6 +178,8 @@ public class FxApp extends Application {
         Button addButton = new Button("Add Transaction");
         Button updateButton = new Button("Update Transaction");
         Button deleteButton = new Button("Delete Transaction");
+        deleteButton.getStyleClass().add("danger-button");
+
         HBox inputData = new HBox(10, tt_transactionIdField, tt_employeeIdField, tt_storeIdField, tt_totalAmountField, tt_transactionDatePicker, tt_transactionTimeField);
         HBox crudButtons = new HBox(10, addButton, updateButton, deleteButton);
         VBox bottom = new VBox(8, inputData, crudButtons);
@@ -301,7 +303,12 @@ public class FxApp extends Application {
             state = state.trim().toUpperCase();
             zipCode = zipCode.trim();
             tempStoreId = tempStoreId.trim();
-            int storeId = tempStoreId.isEmpty() ? 0 :Integer.parseInt(tempStoreId);
+
+            //Validate all required fields are filled in.
+            if (streetAddress.isEmpty() || city.isEmpty() || state.isEmpty() || zipCode.isEmpty() || leaseStartDate == null || leaseEndDate == null) {
+                showMessage("Please fill in all fields.");
+                return;
+            }
 
             //Ensure lease start date is not after lease end date, and input is filled.
             if(leaseStartDate != null && leaseEndDate != null && leaseStartDate.isAfter(leaseEndDate)) {
@@ -314,6 +321,8 @@ public class FxApp extends Application {
                 showMessage("Store ID must be a valid integer.");
                 return;
             }
+            //Parse now that input is validated.
+            int storeId = tempStoreId.isEmpty() ? 0 :Integer.parseInt(tempStoreId);
 
             //Validate zip code length/format (5 or 9 digits)
             if(!zipCode.matches("\\d{5}")  && !zipCode.matches("\\d{9}")) {
@@ -324,12 +333,6 @@ public class FxApp extends Application {
             //Validate state is 2 letters.
             if(!state.matches("[A-Za-z]{2}")) {
                 showMessage("State must be 2 letters.");
-                return;
-            }
-
-            //Validate all required fields are filled in.
-            if (streetAddress.isEmpty() || city.isEmpty() || state.isEmpty() || zipCode.isEmpty() || leaseStartDate == null || leaseEndDate == null) {
-                showMessage("Please fill in all fields.");
                 return;
             }
 
@@ -354,6 +357,7 @@ public class FxApp extends Application {
             //Refresh store table and filter box to reflect newly added/changed entry
             SearchAllStores();
             loadCities();
+            loadStoreIDs();
             
         } catch (Exception e) {
             showError(e);
@@ -375,6 +379,7 @@ public class FxApp extends Application {
             tempEmployeeId = tempEmployeeId.trim();
             tempStoreId = tempStoreId.trim();
             tempTotalAmount = tempTotalAmount.trim();
+            transactionTime = transactionTime.trim();
 
             int transactionId = tempTransactionId.isEmpty() ? 0 : Integer.parseInt(tempTransactionId);
             int employeeId = Integer.parseInt(tempEmployeeId);
@@ -461,6 +466,7 @@ public class FxApp extends Application {
             //Refresh store table and filter box to reflect deleted entry
             SearchAllStores();
             loadCities();
+            loadStoreIDs();
 
         } catch (Exception e) {
             showError(e);

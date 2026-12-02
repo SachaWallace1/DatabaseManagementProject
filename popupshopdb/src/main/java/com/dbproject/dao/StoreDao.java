@@ -16,7 +16,7 @@ public class StoreDao {
     private static final String SELECT_BASE = "SELECT Store_ID, Street_Address, City, State, Zip_Code, Lease_Start_Date, Lease_End_Date FROM stores";
 
     //Reads all entries from the Store table and returns them as a list.
-    public List<Store> getAllStores(){
+    public List<Store> getAllStores() throws SQLException {
         List<Store> stores = new ArrayList<>();
 
         String query = SELECT_BASE + " ORDER BY Store_ID";
@@ -33,7 +33,7 @@ public class StoreDao {
     }
 
     //Searches for stores in the database by city and returns them as a list.
-    public List<Store> getStoresByCity(String city) {
+    public List<Store> getStoresByCity(String city) throws SQLException {
         List<Store> stores = new ArrayList<>();
 
         String query = SELECT_BASE + " WHERE City = ? ORDER BY Store_ID";
@@ -110,7 +110,7 @@ public class StoreDao {
     }
 
     //Reads all store entries, selecting only unique cities, returning them as an alphabetically sorted list.
-    public List<String> getAllCities() {
+    public List<String> getAllCities() throws SQLException {
         List<String> cities = new ArrayList<>();
 
         String query = "SELECT DISTINCT City FROM stores ORDER BY City";

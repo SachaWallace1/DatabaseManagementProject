@@ -13,13 +13,13 @@ import com.dbproject.model.Transaction;
 
 public class TransactionDao {
     
-    private static final String SELECT_BASE = "SELECT Transaction_ID, Employee_ID, Store_ID, Total_Amount, Transaction_Date_Time FROM transactions";
+    private static final String SELECT_BASE = "SELECT t.Transaction_ID, t.Employee_ID, t.Store_ID, t.Total_Amount, t.Transaction_Date_Time, e.First_Name, e.Last_Name FROM transactions t JOIN employees e ON t.Employee_ID = e.Employee_ID";
 
     //Reads all entries from the Transaction table and returns them as a list.
     public List<Transaction> getAllTransactions(){
         List<Transaction> transactions = new ArrayList<>();
 
-        String query = SELECT_BASE + " ORDER BY Transaction_ID";
+        String query = SELECT_BASE + " ORDER BY t.Transaction_ID";
 
         try(Connection connection = Database.getConnection();
             PreparedStatement statement = connection.prepareStatement(query);
@@ -35,7 +35,7 @@ public class TransactionDao {
     public List<Transaction> getTransactionsAtStoreID(int storeID) {
         List<Transaction> transactions = new ArrayList<>();
 
-        String query = SELECT_BASE + " WHERE Store_ID = ? ORDER BY Transaction_ID";
+        String query = SELECT_BASE + " WHERE t.Store_ID = ? ORDER BY t.Transaction_ID";
 
         try(Connection connection = Database.getConnection();
             PreparedStatement statement = connection.prepareStatement(query)) {
@@ -58,8 +58,9 @@ public class TransactionDao {
             int employeeId = resultSet.getInt("Employee_ID");
             double totalAmount = resultSet.getDouble("Total_Amount");
             LocalDateTime saleDateTime = resultSet.getTimestamp("Transaction_Date_Time").toLocalDateTime();
+            String employeeName = resultSet.getString("First_Name") + " " + resultSet.getString("Last_Name");
 
-            Transaction transaction = new Transaction(transactionId, employeeId, storeId, totalAmount, saleDateTime);
+            Transaction transaction = new Transaction(transactionId, employeeId, storeId, totalAmount, saleDateTime, employeeName);
             result.add(transaction);
         }
         return result;
